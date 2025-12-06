@@ -1,0 +1,1 @@
+//This is the actual post, in a line, that you would see, how may it look like. We had decided for 1) Title 2) 2*2 Images 3) Content 4) Likes and dislike (in the future) 5) Tags (no interactable)

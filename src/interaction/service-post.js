@@ -1,0 +1,71 @@
+import axios from "axios";
+axios.defaults.withCredentials = true;
+
+export class postService{
+    async createPost(content, title, images = [], tags = []){
+        try {
+            const formData = new FormData();
+            formData.append('content', content);
+            formData.append('title', title);
+            images.forEach((img) => {
+                formData.append('images', img);
+            });
+            tags.forEach((tag) => {
+                formData.append('tags', tag);
+            })
+            return await axios.post('/api/v1/social-media/posts', 
+                formData, 
+                {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
+        } catch (error) {
+            console.error("Error creating post:", error);
+            throw error;
+        }
+    }
+    async updatePost(postId, content, title, images = [], tags = []){
+        try {
+            const formData = new FormData();
+            formData.append('content', content);
+            formData.append('title', title);
+            images.forEach((img) => {
+                formData.append('images', img);
+            });
+            tags.forEach((tag) => {
+                formData.append('tags', tag);
+            })
+            return await axios.patch(`/api/v1/social-media/posts/${postId}`, 
+                formData, 
+                {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
+        } catch (error) {
+            console.error("Error updating post:", error);
+            throw error;
+        }
+    }
+    async deletePost(postId){
+        try {
+            return await axios.delete(`/api/v1/social-media/posts/${postId}`);
+        } catch (error) {
+            console.error("Error deleting post:", error);
+            throw error;
+        }
+    }
+    
+    async deleteImage(postId, imageId){
+        try {
+            return await axios.patch(`/api/v1/social-media/posts/remove/image/${postId}/${imageId}`);
+        } catch (error) {
+            console.error("Error deleting image:", error);
+            throw error;
+        }
+    }
+
+}
+const servicePost = new postService();
+export default servicePost;
