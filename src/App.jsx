@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react'
 import { useDispatch } from 'react-redux'
 import serviceAuth from './interaction/auth'
 import { login, logout } from './store/authSlice'
-import LeftCanvas from './components/left/LeftCanvas.jsx'
-import RightCanvas from './components/right/right-canvas.jsx'
+import Homepage from './pages/HomePage.jsx'
 
 function App() {
   const [loading, setLoading] = useState(true)
@@ -19,6 +18,9 @@ function App() {
           dispatch(logout())
         }
       })
+      .catch(() => {
+        dispatch(logout())
+      })
       .finally(() => setLoading(false));
   }, [])
   
@@ -26,7 +28,7 @@ function App() {
   return !loading ? (
     <div className= "flex flex-col min-h-screen">
         <main>
-          
+          <Homepage />
         </main>
     </div>
   ) : (null);

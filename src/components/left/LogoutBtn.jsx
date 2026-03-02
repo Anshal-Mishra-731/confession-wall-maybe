@@ -11,7 +11,7 @@ function LogoutBtn() {
     }
     return (
         <button 
-        className="logout-btn cursor-pointer"
+        className="w-full text-left px-4 py-3 rounded-full hover:bg-zinc-800 transition cursor-pointer"
         onClick={handleLogout}> 
         LogoutBtn </button>
     )

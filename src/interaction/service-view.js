@@ -10,6 +10,23 @@ export class viewService{
             throw error;
         }
     }
+    async getAllPosts(page = 1, limit = 10){
+        try{
+            const response = await axios.get('/api/v1/social-media/posts', 
+                {
+                params: 
+                {
+                    page,
+                    limit 
+                }
+            });
+            return response.data;
+        }
+        catch(error){
+            console.error("Error getting all posts:", error);
+            throw error;
+        }
+    }
     async getAllPostsSelf(page = 1, limit = 10){
         try {
             const response = await axios.get('/api/v1/social-media/posts', 

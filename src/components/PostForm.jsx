@@ -15,24 +15,30 @@ function postForm({post}){
         }
     });
     const navigate = useNavigate();
-    const userData = useSelector((state) => state.auth.userData);
     //ab do cases banenge, ya toh post hai (toh update karna hai) ya post nahi hai (toh naya post create karna hai)
 
     const submit = async (data) => {
-        if (data.images.length > 6){
-            alert("You can upload a maximum of 6 images.");
+        const processedTags = data.tags
+            ? data.tags
+                .split(',')
+                .map(tag => tag.trim().toLowerCase())
+                .filter(tag => tag.length > 0)
+            : [];
+
+        if (data.images.length > 4){
+            alert("You can upload a maximum of 4 images.");
             return;
         }
         if (post){
-            servicePost.updatePost(post._id, data.content, data.title, data.images, data.tags)
+            servicePost.updatePost(post._id, data.content, data.title, data.images, processedTags)
             .then((res) => {
-                navigate(`/posts/${post._id}`);
+                navigate(`/posts/${res._id}`);
             })
             .catch((err) => {
                 console.error("Error updating post:", err);
             });
         } else {
-            servicePost.createPost(data.content, data.title, data.images, data.tags)
+            servicePost.createPost(data.content, data.title, data.images, processedTags)
             .then((res) => {
                 navigate(`/posts/${res._id}`);
             })
@@ -60,8 +66,8 @@ function postForm({post}){
 
     handleImageLimit = (e) => {
         const currentImages = getValues('images'); 
-        if (currentImages.length + e.target.files.length > 6) {
-            alert("You can upload a maximum of 6 images.");
+        if (currentImages.length + e.target.files.length > 4) {
+            alert("You can upload a maximum of 4 images.");
             return;
         }
     }
@@ -90,8 +96,16 @@ function postForm({post}){
                         const updated = [...getValues("images"), ...files];
                         setValue("images", updated);
                     }}
-                    
+                    {...register("images")}
                 />
+
+                <Input
+                    label="Tags (comma separated) :"
+                    placeholder="history, india, politics"
+                    className="mb-4"
+                    {...register("tags")}
+                />
+
                 <Button type="submit" bgColor={post ? "bg-green-500" : undefined} className="w-full">
                     {post ? "Update" : "Submit"}
                 </Button>
