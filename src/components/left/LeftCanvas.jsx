@@ -52,7 +52,7 @@ function LeftCanvas() {
                     <div className="space-y-4">
                         <Button
                             className="w-full bg-white text-black font-semibold py-3 rounded-full hover:bg-zinc-300 transition cursor-pointer"
-                            onClick={() => navigate('/create_post')}
+                            onClick={() => navigate('posts/new')}
                         >
                             Create Post
                         </Button>

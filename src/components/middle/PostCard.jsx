@@ -1,30 +1,105 @@
-//This is the actual post, in a line, that you would see, how may it look like. We had decided for 1) Title 2) 2*2 Images 3) Content 4) Likes and dislike (in the future) 5) Tags (non interactable)
+import { useSelector } from "react-redux";
+import servicePost from "../../interaction/service-post";
+import Button from "../Button.jsx";
 import { useNavigate } from "react-router-dom";
-import Button from "../Button";
 
-function PostCard({post}) {
+function PostCard({ post }) {
     const navigate = useNavigate();
-    const imagesToShow = post.images.slice(0, 4);
+    const authState = useSelector((state) => state.auth.isAuthenticated);
+    const authUserData = useSelector((state) => state.auth.userData);
+
+    const isAuthor = authState && post?.author?._id === authUserData?._id;
+
+    const deletePost = () => {
+        if (window.confirm("Are you sure you want to delete this post? This action cannot be undone.")) {
+            servicePost.deletePost(post._id)
+            .then(() => {
+                alert("Post deleted successfully.");
+            })
+            .catch((err) => {
+                console.error("Error deleting post:", err);
+            });
+        }
+    }
+
     return (
-        <div>
-            <h2>{post.title}</h2>
-            <div className="grid grid-cols-2 gap-2">
-                {imagesToShow.map((img, index) => (
-                    <div className="relative" key={index}>
-                        <Button onClick={() => navigate(`/posts/${post._id}/images/${index + 1}`)}>
-                        <img src={URL.createObjectURL(img)} alt={`Post Image ${index + 1}`} className="w-full h-auto object-cover" />
+        <div className="flex gap-3 text-white">
+
+            {/* Avatar Space (20%) */}
+            <div className="w-[20%] flex justify-center">
+                <div className="w-12 h-12 rounded-full bg-zinc-700"></div>
+            </div>
+
+
+            {/* Post Content (80%) */}
+            <div className="w-[80%]">
+
+                {/* Username */}
+                <div className="flex justify-between items-center mb-1">
+                    <h3 className="font-semibold text-sm">
+                        {post?.author?.account?.username}
+                    </h3>
+
+                    {isAuthor && (
+                        <><Button
+                            onClick={() => navigate(`/posts/${post._id}/edit`)}
+                            className="text-blue-400 hover:underline"
+                        >
+                            Edit
                         </Button>
+                        
+                        <Button
+                            onClick={deletePost}
+                            className="text-red-500 text-xs hover:underline"
+                        >
+                                Delete
+                        </Button></>
+                    )}
+                </div>
+
+
+                {/* Post Text */}
+                {post?.content && (
+                    <p className="text-sm text-zinc-200 whitespace-pre-line mb-3">
+                        {post.content}
+                    </p>
+                )}
+
+
+                {/* Image Grid */}
+                {post?.images?.length > 0 && (
+                    <div className="grid grid-cols-2 gap-2 rounded-xl overflow-hidden mb-3">
+
+                        {post.images.map((img, index) => (
+                            <img
+                                key={index}
+                                src={img.url}
+                                alt="post"
+                                className="object-cover w-full h-48 cursor-pointer hover:opacity-90"
+                                onClick={() => window.open(img.url, "_blank")}
+                            />
+                        ))}
 
                     </div>
-                ))}
-            </div>
-            <p>{post.content}</p>
-            <div>
-                {post.tags.map((tag, index) => (
-                    <span key={index} className="inline-block bg-gray-200 rounded-full px-3 py-1 text-sm font-semibold text-gray-700 mr-2 mb-2">
-                        #{tag} 
-                    </span>
-                ))}
+                )}
+
+
+                {/* Tags */}
+                {post?.tags?.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+
+                        {post.tags.map((tag, index) => (
+                            <span
+                                key={index}
+                                className="text-blue-400 text-sm hover:underline cursor-pointer"
+                            >
+                                #{tag}
+                            </span>
+                        ))}
+
+                    </div>
+                )}
+
             </div>
         </div>
     )

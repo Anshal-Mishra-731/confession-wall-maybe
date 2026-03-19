@@ -11,6 +11,7 @@ function RTE({name = "content", control, label, defaultValue = "Start Typing!"})
                 defaultValue={defaultValue}
                 render= {({field: {onChange}}) => (
                     <Editor
+                    apiKey="o6kte9gyej573brlczfdj3fwj6xunqk29ts83gguvjf1ty6k"
                     initialValue={defaultValue}
                     init={{
                         initialValue: defaultValue,
@@ -51,7 +52,6 @@ function RTE({name = "content", control, label, defaultValue = "Start Typing!"})
                         }
                         onChange(content);
                     }}
-                    //onChange is used to update the form state whenever the content of the editor changes. 
                     />
                 )}
             ></Controller>

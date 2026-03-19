@@ -1,6 +1,7 @@
 import { useDispatch } from "react-redux";
 import serviceAuth from "../../interaction/auth";
 import { logout } from "../../store/authSlice";
+import { Navigate } from "react-router-dom";
 
 function LogoutBtn() {
     const dispatch = useDispatch();

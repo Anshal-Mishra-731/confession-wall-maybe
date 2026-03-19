@@ -1,69 +1,89 @@
 import serviceAuth from "../interaction/auth.js";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { login } from "../store/authSlice.js";
 import Button from "./Button.jsx";
 import Input from "./Input";
-import {useForm} from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import { useNavigate, Link } from "react-router-dom";
+import { useEffect } from "react";
 
 function Login() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const { register, handleSubmit } = useForm();
+    const authStatus = useSelector((state) => state.auth.isAuthenticated);
 
-    const login = async (data) => {
+    useEffect(() => {
+        if (authStatus) {
+            navigate("/");
+        }
+    }, [authStatus, navigate]);
+
+    const loginUser = async (data) => {
         try {
             const response = await serviceAuth.login(data);
+
             if (response) {
                 const UserData = await serviceAuth.getCurrentUser();
+                const accessToken = response.data.data.accessToken;
+                localStorage.setItem("accessToken", accessToken);
+
                 if (UserData) {
                     dispatch(login(UserData.data));
                 }
+
                 navigate("/");
             }
         } catch (error) {
             console.error("Login failed:", error);
         }
-    }
+    };
 
     return (
-        <div className='flex items-center justify-center w-full'>
-            <div className= 'mx-auto w-full max-w-lg bg-gray-100 rounded-xl p-10 border border-black/10'>
-                <p className="mt-2 text-center text-base text-black/60">
-                Don&apos;t have any account?&nbsp;
-                <Link
-                    to="/signup"
-                    className="font-medium text-primary transition-all duration-200 hover:underline"
-                >
-                    Sign Up
-                </Link>
-                </p>
-                <h2 className="text-center text-2xl font-bold leading-tight">Sign in to your account</h2>
-            </div>
+        <div className="flex items-center justify-center min-h-screen bg-black">
 
-            <form onSubmit={handleSubmit(login)} className="mt-8">
-                <div className="space-y-5">
+            <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-8 shadow-lg">
+
+                <h2 className="text-center text-2xl font-semibold text-white mb-6">
+                    Sign in to your account
+                </h2>
+
+                <form onSubmit={handleSubmit(loginUser)} className="space-y-5">
+
                     <Input
-                        label="Email"
-                        type="email"
-                        placeholder="Enter your email"
-                        {...register("email", { 
-                            required: true,
-                            validate: {
-                                matchPattern: (value) => /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value) || "Invalid email address"
-                        }})}
+                        label="Username"
+                        type="text"
+                        placeholder="Enter your username"
+                        {...register("username", { required: true })}
                     />
+
                     <Input
                         label="Password"
                         type="password"
                         placeholder="Enter your password"
-                        {...register("password", { 
-                            required: true
-                        })}
+                        {...register("password", { required: true })}
                     />
-                    <Button type="submit">Sign in</Button>
-                </div>
-            </form>
+
+                    <Button type="submit" className="bg-gray-800 w-full cursor-pointer">
+                        Sign in
+                    </Button>
+
+                </form>
+
+                <p className="text-center text-sm text-zinc-400 mt-6">
+                    Don't have an account?{" "}
+                    <Link
+                        to="/signup"
+                        className="text-blue-400 hover:underline"
+                    >
+                        Sign Up
+                    </Link>
+                </p>
+
+            </div>
+
         </div>
-    )
+    );
 }
+
+export default Login;

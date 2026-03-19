@@ -2,29 +2,38 @@ import axios from "axios";
 axios.defaults.withCredentials = true;
 
 export class postService{
-    async createPost(content, title, images = [], tags = []){
+    async createPost({ content, title, images = [], tags = [] }) {
         try {
             const formData = new FormData();
-            formData.append('content', content);
-            formData.append('title', title);
-            images.forEach((img) => {
-                formData.append('images', img);
+
+            formData.append("content", content);
+            formData.append("title", title);
+
+            Array.from(images || []).forEach((image) => {
+                formData.append("images", image);
             });
-            tags.forEach((tag) => {
-                formData.append('tags', tag);
-            })
-            return await axios.post('/api/v1/social-media/posts', 
-                formData, 
+
+            (tags || []).forEach((tag) => {
+                formData.append("tags", tag);
+            });
+
+            const token = localStorage.getItem("accessToken");
+
+            return await axios.post(
+                "/api/v1/social-media/posts",
+                formData,
                 {
-                headers: {
-                    'Content-Type': 'multipart/form-data'
+                    headers: {
+                        Authorization: `Bearer ${token}` 
+                    }
                 }
-            });
+            );
         } catch (error) {
-            console.error("Error creating post:", error);
+            console.error("Error creating post:", error.response?.data || error);
             throw error;
         }
     }
+    
     async updatePost(postId, content, title, images = [], tags = []){
         try {
             const formData = new FormData();
@@ -48,6 +57,7 @@ export class postService{
             throw error;
         }
     }
+
     async deletePost(postId){
         try {
             return await axios.delete(`/api/v1/social-media/posts/${postId}`);

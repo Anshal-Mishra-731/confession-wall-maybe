@@ -1,4 +1,4 @@
-import PostCard from "./PostCard"
+import PostCard from "./PostCard";
 import { useState, useEffect } from "react"
 import { useSelector } from "react-redux";
 import serviceView from "../../interaction/service-view";

@@ -1,8 +1,9 @@
 import {useForm} from "react-hook-form";
-import {Button, Input, RTE} from "./index.jsx";
+import Button from "./Button";
+import Input from "./Input";
+import RTE from "./RTE";
 import servicePost from "../interaction/service-post.js";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
 
 function postForm({post}){
     //watch is used to monitor the changes in the form fields, setValue is used to programmatically set the value of a form field, control is used for controlled components like RTE, getValues is used to retrieve the current values of the form fields.
@@ -48,7 +49,7 @@ function postForm({post}){
         }
     }
 
-    handleRemoveImage = async (img) => {
+    const handleRemoveImage = async (img) => {
         if(img._id){
             try {
                 await servicePost.deleteImage(post._id, img._id);
@@ -64,7 +65,7 @@ function postForm({post}){
         }
     }
 
-    handleImageLimit = (e) => {
+    const handleImageLimit = (e) => {
         const currentImages = getValues('images'); 
         if (currentImages.length + e.target.files.length > 4) {
             alert("You can upload a maximum of 4 images.");
@@ -112,6 +113,6 @@ function postForm({post}){
         </div>
     </form>
     );
-
-
 }
+
+export default postForm;

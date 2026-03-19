@@ -1,36 +1,41 @@
 import axios from "axios";  
 
 export class Auth{
-    async createAccount(email, username, password){
+    async createAccount(data) {
         try {
-            const response = await axios.post('/api/v1/users/register', {
-                email,
-                username,
-                password
-            }, { withCredentials: true });
-            if (response.status === 201){
-                return this.login(username, password);
-            }
-            else{
+            const response = await axios.post(
+                "/api/v1/users/register",
+                {
+                    ...data,
+                    role: "USER"
+                },
+                { withCredentials: true }
+            );
+            if (response.status === 201) {
+                return this.login(data.username, data.password);
+            } else {
                 throw new Error("Account creation failed");
             }
+
         } catch (error) {
-            console.error("Error creating account:", error);
+            console.error("Error creating account:", error.response?.data || error);
             throw error;
         }
     }
-    async login(username, password){
-        try {
-            const response = await axios.post('/api/v1/users/login', {
-                username,
-                password
-            }, { withCredentials: true });
-            return response;
-        } catch (error) {
-            console.error("Error logging in:", error);
-            throw error;
-        }
+    
+async login(data){
+    try {
+        const response = await axios.post('/api/v1/users/login', {
+            username: data.username,
+            password: data.password
+        }, { withCredentials: true });
+
+        return response;
+    } catch (error) {
+        console.error("Error logging in:", error);
+        throw error;
     }
+}
     async getCurrentUser(){
         try {
             const response = await axios.get('/api/v1/users/current-user',
