@@ -16,22 +16,32 @@ function App() {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    serviceAuth.getCurrentUser()
-      .then((userData) => {
-        if (userData) {
-          dispatch(login({ userData }));
-        } else {
+    const token = localStorage.getItem("accessToken");
+
+    if (token) {
+      serviceAuth.getCurrentUser()
+        .then((userData) => {
+          if (userData) {
+            dispatch(login(userData.data));
+          } else {
+            dispatch(logout());
+          }
+        })
+        .catch(() => {
           dispatch(logout());
-        }
-      })
-      .catch(() => {
-        dispatch(logout());
-      })
-      .finally(() => setLoading(false));
+        })
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
   }, []);
 
   if (loading) {
-    return null;
+    return (
+      <div className="h-screen flex items-center justify-center text-white">
+        Loading...
+      </div>
+    );
   }
 
   return (

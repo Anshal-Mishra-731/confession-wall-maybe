@@ -1,20 +1,19 @@
 import {Editor} from '@tinymce/tinymce-react'
 import {Controller} from 'react-hook-form'
 
-function RTE({name = "content", control, label, defaultValue = "Start Typing!"}) {
+function RTE({name = "content", control, label}) {
     return (
         <div className='w-full'>
             <label className='inline-block mb-1 pl-1'>{label}</label>
             <Controller
                 name={name}
                 control={control}
-                defaultValue={defaultValue}
-                render= {({field: {onChange}}) => (
+                defaultValue= ""
+                render= {({field}) => (
                     <Editor
                     apiKey="o6kte9gyej573brlczfdj3fwj6xunqk29ts83gguvjf1ty6k"
-                    initialValue={defaultValue}
+                    value= {field.value}
                     init={{
-                        initialValue: defaultValue,
                         height: 500,
                         menubar: true,
                         plugins: [
@@ -44,13 +43,13 @@ function RTE({name = "content", control, label, defaultValue = "Start Typing!"})
                         content_style: "body { font-family:Helvetica,Arial,sans-serif; font-size:14px }"
                     }}
                     onEditorChange={(content, editor) => {
+                        field.onChange(content);
                         const text = editor.getContent({format: 'text'});
                         const wordcount = text.trim().split(/\s+/).length;
                         if (wordcount > 1000) {
                             editor.undoManager.undo();
                             alert("You have exceeded the 1000 word limit!");
                         }
-                        onChange(content);
                     }}
                     />
                 )}

@@ -7,15 +7,18 @@ export class postService{
             const formData = new FormData();
 
             formData.append("content", content);
-            formData.append("title", title);
+            
+            formData.append("title", title || "Untitled");
 
             Array.from(images || []).forEach((image) => {
-                formData.append("images", image);
+                if (image instanceof File) {
+                    formData.append("images", image);
+                }
             });
 
-            (tags || []).forEach((tag) => {
-                formData.append("tags", tag);
-            });
+            tags.forEach((tag) => {
+                formData.append("tags[]", tag);
+            })
 
             const token = localStorage.getItem("accessToken");
 
@@ -34,26 +37,42 @@ export class postService{
         }
     }
     
-    async updatePost(postId, content, title, images = [], tags = []){
+    async updatePost(id, {content, title, images = [], tags = []}) {
         try {
             const formData = new FormData();
-            formData.append('content', content);
-            formData.append('title', title);
-            images.forEach((img) => {
-                formData.append('images', img);
-            });
-            tags.forEach((tag) => {
-                formData.append('tags', tag);
-            })
-            return await axios.patch(`/api/v1/social-media/posts/${postId}`, 
-                formData, 
-                {
-                headers: {
-                    'Content-Type': 'multipart/form-data'
+
+            formData.append("content", content);
+
+            formData.append("title", title || "Untitled");
+
+
+            Array.from(images || []).forEach((image) => {
+                if (image instanceof File) {
+                    formData.append("images", image);
                 }
             });
+
+            tags.forEach(tag => {
+                formData.append("tags[]", tag);
+            });
+
+            for (let pair of formData.entries()) {
+                console.log("FORM DATA:", pair[0], pair[1]);
+            }
+
+            const token = localStorage.getItem("accessToken");
+
+            return await axios.patch(
+                `/api/v1/social-media/posts/${id}`,
+                formData,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
         } catch (error) {
-            console.error("Error updating post:", error);
+            console.error("Error updating post:", error.response?.data || error);
             throw error;
         }
     }

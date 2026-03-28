@@ -3,8 +3,16 @@ axios.defaults.withCredentials = true;
 
 export class viewService{
     async getPost(postId){
+
+        const token = localStorage.getItem("accessToken");
+
         try {
-            return await axios.get(`/api/v1/social-media/posts/${postId}`);
+            return await axios.get(`/api/v1/social-media/posts/${postId}`, {
+                headers : {
+                    Authorization : `Bearer ${token}`
+                }
+            });
+            
         } catch (error) {
             console.error("Error getting post:", error);
             throw error;
@@ -12,12 +20,16 @@ export class viewService{
     }
     async getAllPosts(page = 1, limit = 10){
         try{
+            const token = localStorage.getItem("accessToken");
             const response = await axios.get('/api/v1/social-media/posts', 
                 {
                 params: 
                 {
                     page,
                     limit 
+                },
+                headers: {
+                    Authorization: `Bearer ${token}`
                 }
             });
             return response.data;

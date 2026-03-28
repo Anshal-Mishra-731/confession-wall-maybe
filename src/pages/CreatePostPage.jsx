@@ -14,7 +14,7 @@ function CreatePostPage() {
             setLoading(true);
             serviceView.getPost(id)
             .then((data) => {
-                setPost(data);
+                setPost(data.data);
             })
             .catch((err) => {
                 console.error("Error fetching post:", err);
